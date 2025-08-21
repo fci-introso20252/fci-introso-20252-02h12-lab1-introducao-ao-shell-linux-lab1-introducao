@@ -1,0 +1,174 @@
+{
+  "tests": [
+    {
+      "name": "Verificar diretório outputs",
+      "setup": "",
+      "run": "test -d outputs",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Verificar diretório meu_diretorio",
+      "setup": "",
+      "run": "test -d meu_diretorio",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Verificar arquivo ex1_pwd.txt",
+      "setup": "",
+      "run": "test -f outputs/ex1_pwd.txt && test -s outputs/ex1_pwd.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex2_ls_simples.txt",
+      "setup": "",
+      "run": "test -f outputs/ex2_ls_simples.txt && test -s outputs/ex2_ls_simples.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex2_ls_detalhado.txt",
+      "setup": "",
+      "run": "test -f outputs/ex2_ls_detalhado.txt && test -s outputs/ex2_ls_detalhado.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex3_navegacao.txt",
+      "setup": "",
+      "run": "test -f outputs/ex3_navegacao.txt && test -s outputs/ex3_navegacao.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex4_criacao.txt",
+      "setup": "",
+      "run": "test -f outputs/ex4_criacao.txt && test -s outputs/ex4_criacao.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex5_escrita.txt",
+      "setup": "",
+      "run": "test -f outputs/ex5_escrita.txt && test -s outputs/ex5_escrita.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex6_copia.txt",
+      "setup": "",
+      "run": "test -f outputs/ex6_copia.txt && test -s outputs/ex6_copia.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex7_mover.txt",
+      "setup": "",
+      "run": "test -f outputs/ex7_mover.txt && test -s outputs/ex7_mover.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex8_cat.txt",
+      "setup": "",
+      "run": "test -f outputs/ex8_cat.txt && test -s outputs/ex8_cat.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex9_grep.txt",
+      "setup": "",
+      "run": "test -f outputs/ex9_grep.txt && test -s outputs/ex9_grep.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex10_pipe.txt",
+      "setup": "",
+      "run": "test -f outputs/ex10_pipe.txt && test -s outputs/ex10_pipe.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex11_sistema.txt",
+      "setup": "",
+      "run": "test -f outputs/ex11_sistema.txt && test -s outputs/ex11_sistema.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar arquivo ex12_processos.txt",
+      "setup": "",
+      "run": "test -f outputs/ex12_processos.txt && test -s outputs/ex12_processos.txt",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 5
+    },
+    {
+      "name": "Verificar RELATORIO.md",
+      "setup": "",
+      "run": "test -f RELATORIO.md",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Verificar se RELATORIO.md foi modificado",
+      "setup": "",
+      "run": "git diff --exit-code RELATORIO.md",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    }
+  ]
+}

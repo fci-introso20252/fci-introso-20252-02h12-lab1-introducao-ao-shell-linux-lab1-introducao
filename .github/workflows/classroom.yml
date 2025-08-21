@@ -1,0 +1,227 @@
+name: Autograding Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  autograding:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Verificar estrutura de diretórios
+      id: check-dirs
+      run: |
+        echo "🔍 Verificando estrutura de diretórios..."
+        score=0
+        max_score=0
+        
+        # Verificar se o diretório outputs existe
+        max_score=$((max_score + 10))
+        if [ -d "outputs" ]; then
+          echo "✅ Diretório outputs/ encontrado"
+          score=$((score + 10))
+        else
+          echo "❌ Diretório outputs/ não encontrado"
+        fi
+        
+        # Verificar se o diretório meu_diretorio foi criado
+        max_score=$((max_score + 10))
+        if [ -d "meu_diretorio" ]; then
+          echo "✅ Diretório meu_diretorio/ encontrado"
+          score=$((score + 10))
+        else
+          echo "❌ Diretório meu_diretorio/ não encontrado"
+        fi
+        
+        echo "DIRS_SCORE=$score" >> $GITHUB_ENV
+        echo "DIRS_MAX=$max_score" >> $GITHUB_ENV
+    
+    - name: Verificar arquivos de output dos exercícios
+      id: check-outputs
+      run: |
+        echo "📝 Verificando arquivos de output..."
+        score=0
+        max_score=0
+        
+        # Lista de arquivos esperados em outputs/
+        expected_files=(
+          "ex1_pwd.txt"
+          "ex2_ls_simples.txt"
+          "ex2_ls_detalhado.txt"
+          "ex3_navegacao.txt"
+          "ex4_criacao.txt"
+          "ex5_escrita.txt"
+          "ex6_copia.txt"
+          "ex7_mover.txt"
+          "ex8_cat.txt"
+          "ex9_grep.txt"
+          "ex10_pipe.txt"
+          "ex11_sistema.txt"
+          "ex12_processos.txt"
+          "ex13_historico.txt"
+          "ex14_ajuda.txt"
+          "verificacao_final.txt"
+        )
+        
+        for file in "${expected_files[@]}"; do
+          max_score=$((max_score + 5))
+          if [ -f "outputs/$file" ]; then
+            echo "✅ Arquivo outputs/$file encontrado"
+            score=$((score + 5))
+            
+            # Verificar se o arquivo não está vazio
+            if [ -s "outputs/$file" ]; then
+              echo "   ✓ Arquivo contém dados"
+            else
+              echo "   ⚠️ Arquivo está vazio"
+              score=$((score - 2))
+            fi
+          else
+            echo "❌ Arquivo outputs/$file não encontrado"
+          fi
+        done
+        
+        echo "OUTPUTS_SCORE=$score" >> $GITHUB_ENV
+        echo "OUTPUTS_MAX=$max_score" >> $GITHUB_ENV
+    
+    - name: Verificar conteúdo específico dos outputs
+      id: check-content
+      run: |
+        echo "🔎 Verificando conteúdo dos arquivos..."
+        score=0
+        max_score=0
+        
+        # Verificar se ex1_pwd.txt contém um caminho
+        max_score=$((max_score + 5))
+        if [ -f "outputs/ex1_pwd.txt" ]; then
+          if grep -q "^/" outputs/ex1_pwd.txt; then
+            echo "✅ ex1_pwd.txt contém um caminho válido"
+            score=$((score + 5))
+          else
+            echo "❌ ex1_pwd.txt não contém um caminho válido"
+          fi
+        fi
+        
+        # Verificar se ex2_ls_detalhado.txt contém listagem detalhada
+        max_score=$((max_score + 5))
+        if [ -f "outputs/ex2_ls_detalhado.txt" ]; then
+          if grep -q "^total\|^-rw\|^drw" outputs/ex2_ls_detalhado.txt; then
+            echo "✅ ex2_ls_detalhado.txt contém listagem detalhada"
+            score=$((score + 5))
+          else
+            echo "❌ ex2_ls_detalhado.txt não parece ter formato ls -la"
+          fi
+        fi
+        
+        # Verificar se meu_diretorio contém arquivos
+        max_score=$((max_score + 10))
+        if [ -d "meu_diretorio" ]; then
+          file_count=$(find meu_diretorio -type f | wc -l)
+          if [ $file_count -gt 0 ]; then
+            echo "✅ meu_diretorio/ contém $file_count arquivo(s)"
+            score=$((score + 10))
+          else
+            echo "❌ meu_diretorio/ está vazio"
+          fi
+        fi
+        
+        echo "CONTENT_SCORE=$score" >> $GITHUB_ENV
+        echo "CONTENT_MAX=$max_score" >> $GITHUB_ENV
+    
+    - name: Verificar relatório
+      id: check-report
+      run: |
+        echo "📋 Verificando relatório..."
+        score=0
+        max_score=20
+
+        if [ -f "RELATORIO.md" ]; then
+          
+          score=$((score + 10))
+        else
+          echo "❌ RELATORIO.md não encontrado"
+        fi
+        
+        echo "REPORT_SCORE=$score" >> $GITHUB_ENV
+        echo "REPORT_MAX=$max_score" >> $GITHUB_ENV
+    
+    - name: Calcular nota final
+      id: calculate-grade
+      run: |
+        echo "🎯 Calculando nota final..."
+        
+        # Somar todas as pontuações
+        total_score=$((DIRS_SCORE + OUTPUTS_SCORE + CONTENT_SCORE + REPORT_SCORE))
+        total_max=$((DIRS_MAX + OUTPUTS_MAX + CONTENT_MAX + REPORT_MAX))
+        
+        # Calcular porcentagem
+        if [ $total_max -gt 0 ]; then
+          percentage=$((total_score * 100 / total_max))
+        else
+          percentage=0
+        fi
+        
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "📊 RESUMO DA AVALIAÇÃO"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "Estrutura de diretórios: $DIRS_SCORE/$DIRS_MAX"
+        echo "Arquivos de output:      $OUTPUTS_SCORE/$OUTPUTS_MAX"
+        echo "Conteúdo dos arquivos:   $CONTENT_SCORE/$CONTENT_MAX"
+        echo "Relatório:               $REPORT_SCORE/$REPORT_MAX"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "TOTAL:                   $total_score/$total_max ($percentage%)"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        
+        # Determinar conceito
+        if [ $percentage -ge 90 ]; then
+          grade="A"
+          message="🌟 Excelente trabalho!"
+        elif [ $percentage -ge 80 ]; then
+          grade="B"
+          message="👍 Muito bom!"
+        elif [ $percentage -ge 70 ]; then
+          grade="C"
+          message="✅ Bom trabalho!"
+        elif [ $percentage -ge 60 ]; then
+          grade="D"
+          message="⚠️ Precisa melhorar alguns pontos"
+        else
+          grade="F"
+          message="❌ Incomplete - revise os exercícios"
+        fi
+        
+        echo "CONCEITO: $grade"
+        echo "$message"
+        
+        # Salvar para uso posterior
+        echo "TOTAL_SCORE=$total_score" >> $GITHUB_ENV
+        echo "TOTAL_MAX=$total_max" >> $GITHUB_ENV
+        echo "PERCENTAGE=$percentage" >> $GITHUB_ENV
+        echo "GRADE=$grade" >> $GITHUB_ENV
+        
+        # Definir status de saída baseado na nota
+        if [ $percentage -ge 60 ]; then
+          exit 0
+        else
+          exit 1
+        fi
+    
+    - name: Autograding Reporter
+      uses: githubclassroom/autograding-grading-reporter@v1.0.0
+      if: always()
+      env:
+        SCORE: ${{ env.TOTAL_SCORE }}
+        MAX_SCORE: ${{ env.TOTAL_MAX }}
+        GRADE: ${{ env.GRADE }}
+      with:
+        runners: autograding
